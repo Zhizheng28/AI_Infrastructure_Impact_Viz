@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>America's Data Center Explosion</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     TITLE PAGE
+     ============================================================ -->
+<section id="title-section">
+  <div class="grid-bg"></div>
+
+  <h1 class="main-title" style="text-transform:uppercase;letter-spacing:0.04em">
+    America's<br>
+    <span>Data Center</span><br>
+    Explosion
+  </h1>
+
+  <p class="subtitle">
+    1,440 data center facilities across the United States as of 2026. Who is building them, where they are going, and what communities are doing.
+  </p>
+  <div class="scroll-cue">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SCROLLY MAP SECTION
+     ============================================================ -->
+<div id="scroll-container">
+
+  <!-- The map stays fixed while the page scrolls beneath it -->
+  <div class="sticky-scene">
+
+    <svg id="map-canvas" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="glow-green">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-yellow">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-blue">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- NO background rect — SVG is transparent to the page background -->
+
+      <!-- D3 draws state + nation outlines here -->
+      <g id="us-outline"></g>
+
+      <!-- Dot layers — revealed one at a time on scroll -->
+      <g id="dots-operating"    opacity="0"></g>
+      <g id="dots-construction" opacity="0"></g>
+      <g id="dots-proposed"     opacity="0"></g>
+    </svg>
+
+    <!-- Narrative text — slides in from the left -->
+    <div class="narrative" id="narrative-operating">
+      <span class="narrative-tag" style="color:var(--operating)">Currently Active</span>
+      <h2 style="color:var(--operating)">The Grid That Already Exists</h2>
+      <p>529 data centers are already operating across the country, powering the infrastructure behind cloud computing, artificial intelligence, and everyday digital services.</p>
+    </div>
+
+    <div class="narrative" id="narrative-construction">
+      <span class="narrative-tag" style="color:var(--construction)">Breaking Ground</span>
+      <h2 style="color:var(--construction)">Under Construction</h2>
+      <p>119 more are under construction right now. The build-out is accelerating.</p>
+    </div>
+
+    <div class="narrative" id="narrative-proposed">
+      <span class="narrative-tag" style="color:var(--proposed)">On the Drawing Board</span>
+      <h2 style="color:var(--proposed)">Proposed</h2>
+      <p>649 more have been proposed. If they are built as planned, the number of facilities in the US would nearly double.</p>
+    </div>
+
+    <!-- Animated counters — bottom of the map -->
+    <div class="stat-overlay" id="stat-operating">
+      <div class="stat-number"><span class="counter-anim">0</span></div>
+      <span class="stat-label">Operating</span>
+    </div>
+    <div class="stat-overlay" id="stat-construction">
+      <div class="stat-number"><span class="counter-anim">0</span></div>
+      <span class="stat-label">Under Construction</span>
+    </div>
+    <div class="stat-overlay" id="stat-proposed">
+      <div class="stat-number"><span class="counter-anim">0</span></div>
+      <span class="stat-label">Proposed</span>
+    </div>
+
+    <!-- Legend — top right -->
+    <div id="legend">
+      <div class="legend-item" id="leg-operating">
+        <div class="legend-dot" style="background:var(--operating)"></div>
+        Operating
+      </div>
+      <div class="legend-item" id="leg-construction">
+        <div class="legend-dot" style="background:var(--construction)"></div>
+        Under Construction
+      </div>
+      <div class="legend-item" id="leg-proposed">
+        <div class="legend-dot" style="background:var(--proposed)"></div>
+        Proposed
+      </div>
+    </div>
+
+  </div><!-- /sticky-scene -->
+
+  <!-- Invisible blocks — control when each layer triggers on scroll -->
+  <div class="trigger-block" id="trigger-operating"></div>
+  <div class="trigger-block" id="trigger-construction"></div>
+  <div class="trigger-block" id="trigger-proposed"></div>
+  <div class="trigger-block" id="trigger-all"></div>
+
+</div><!-- /scroll-container -->
+
+
+
+
+
+<!-- ============================================================
+     PAGE 3 — WHO IS BUILDING AND WHERE
+     ============================================================ -->
+<section class="story-page" id="page-landscape">
+  <div class="page-inner">
+
+    <header class="page-header">
+      <span class="eyebrow">The Landscape</span>
+      <h2 class="page-title">Where Are They Building,<br>and Who Is Behind It?</h2>
+      <p class="page-intro">
+        Virginia leads all other states in data centers by a wide margin in this dataset. Much of what appears on the map is still only proposed, meaning the footprint five years from now could look very different than it does today.
+      </p>
+    </header>
+
+    <!-- State rankings -->
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="showTab('total', this)">All facilities</button>
+      <button class="tab-btn" onclick="showTab('operating', this)">Operating</button>
+      <button class="tab-btn" onclick="showTab('construction', this)">Under construction</button>
+      <button class="tab-btn" onclick="showTab('proposed', this)">Proposed</button>
+    </div>
+
+    <div class="rankings-layout">
+      <div id="rankings-bars" class="rankings-bars"></div>
+      <div class="state-map-panel">
+        <div id="map-state-header" style="margin-bottom:12px"></div>
+        <div id="state-map-container"></div>
+        <div class="map-legend">
+          <span><span class="ldot" style="background:#3d7a5e"></span>Operating</span>
+          <span><span class="ldot" style="background:#c08b3a"></span>Building</span>
+          <span><span class="ldot" style="background:#4a6fa5"></span>Proposed</span>
+        </div>
+        <p class="map-hint">Click any state bar to view that state. Hover over dots for details.</p>
+      </div>
+    </div>
+
+    <!-- Who owns what — scrollable narrative -->
+    <div class="divider"><span>Who is building them</span></div>
+
+    <!-- Company bar chart — rendered by renderCompanyRankings() on page load -->
+    <div id="company-bar-section" style="margin-bottom:40px">
+      <p class="page-intro" style="margin-bottom:20px">
+        The six largest operators ranked by total facility count, including everything proposed. For most of them, the majority of what they have staked out has not been built yet.
+      </p>
+      <div id="company-rankings-panel"></div>
+    </div>
+
+    <!-- Scrollable company narrative -->
+    <div class="company-scroll-wrap">
+
+      <!-- Sticky number panel on the left -->
+      <div class="company-sticky">
+        <div class="company-sticky-inner" id="company-sticky-inner">
+          <div class="csn-label" id="csn-label">Amazon / AWS</div>
+          <div class="csn-number"><span id="csn-count">0</span></div>
+          <div class="csn-sub" id="csn-sub">facilities</div>
+          <div class="csn-bars" id="csn-bars"></div>
+          <div class="csn-note" id="csn-note"></div>
+        </div>
+      </div>
+
+      <!-- Scrollable narrative cards on the right -->
+      <div class="company-cards-scroll">
+
+        <div class="company-chapter" data-company="Amazon / AWS" data-total="75" data-op="23" data-con="6" data-pro="42"
+          data-note="51 of Amazon's 75 facilities are in Virginia. The most concentrated footprint of any company in any state."
+          data-color="#4a6fa5">
+          <div class="cc-eyebrow">Operator · 75 facilities</div>
+          <h3 class="cc-name">Amazon / AWS</h3>
+          <p class="cc-body">Amazon appears under two names in the data, “Amazon” and “Amazon Data Services Inc.” Combined, they account for 75 facilities, with 51 located in Virginia. Of these, 42 are proposed, meaning Amazon has nearly twice as much planned capacity as it currently operates. An $11 billion campus in Georgia is under construction, and a proposed $20 billion, 960 MW campus in Pennsylvania is planned next to the Susquehanna Nuclear Plant.</p>
+          <div class="cc-stat-row">
+            <span class="cc-stat op">23 operating</span>
+            <span class="cc-stat con">6 building</span>
+            <span class="cc-stat pro">42 proposed</span>
+          </div>
+        </div>
+
+        <div class="company-chapter" data-company="Microsoft" data-total="54" data-op="13" data-con="6" data-pro="33"
+          data-note="Operating in VA, GA, TX. 33 of 54 facilities are still proposed. The pipeline is 2.5x what exists today."
+          data-color="#4a6fa5">
+          <div class="cc-eyebrow">Operator · 54 facilities</div>
+          <h3 class="cc-name">Microsoft</h3>
+          <p class="cc-body">Microsoft has one of the largest operator footprints in the dataset, with 48 facilities listed under its name and 6 more under “Microsoft Corporation.” However, only 13 are currently operating, while 33 are still proposed. These reflect long-term land claims and power agreements made years ahead of construction, with Virginia, Georgia, and Texas as the primary targets.</p>
+          <div class="cc-stat-row">
+            <span class="cc-stat op">13 operating</span>
+            <span class="cc-stat con">6 building</span>
+            <span class="cc-stat pro">33 proposed</span>
+          </div>
+        </div>
+
+        <div class="company-chapter" data-company="Google" data-total="33" data-op="10" data-con="5" data-pro="16"
+          data-note="Google's $2B Project Zodiac in Indiana and $3B Milan County campus in Texas are both active. $9.5B proposed in Abernathy, TX."
+          data-color="#3d7a5e">
+          <div class="cc-eyebrow">Operator · 33 facilities</div>
+          <h3 class="cc-name">Google</h3>
+          <p class="cc-body">Google has 10 operating, 5 under construction, and 16 more proposed. A 3:1 pipeline ratio. The $2 billion Project Zodiac in Indiana is under construction. A $3 billion campus in Milan County, Texas is proposed. Google also appears as a tenant in 8 additional facilities operated by others, making its real footprint larger than the operator count shows.</p>
+          <div class="cc-stat-row">
+            <span class="cc-stat op">10 operating</span>
+            <span class="cc-stat con">5 building</span>
+            <span class="cc-stat pro">16 proposed</span>
+          </div>
+        </div>
+
+        <div class="company-chapter" data-company="Meta" data-total="19" data-op="9" data-con="8" data-pro="2"
+          data-note="Meta currently has 8 facilities under construction simultaneously, including the $15B Hobart campus and the reported $10B Louisiana facility."
+          data-color="#c08b3a">
+          <div class="cc-eyebrow">Operator · 19 facilities</div>
+          <h3 class="cc-name">Meta</h3>
+          <p class="cc-body">Meta currently has 8 facilities simultaneously under construction, more than any other company in the dataset. The $15 billion Hobart, Indiana campus at 2,400 MW is the largest active build in the data. The Louisiana facility, powered by 3 dedicated natural gas plants at up to 2,200 MW, is reported to be one of the largest data center projects underway. Only 2 more are in the proposed stage.</p>
+          <div class="cc-stat-row">
+            <span class="cc-stat op">9 operating</span>
+            <span class="cc-stat con">8 building</span>
+            <span class="cc-stat pro">2 proposed</span>
+          </div>
+        </div>
+
+        <div class="company-chapter" data-company="STACK Infrastructure" data-total="16" data-op="12" data-con="0" data-pro="4"
+          data-note="All 16 STACK facilities are in Virginia. 100% concentration in a single state, every one of them in the Loudoun County corridor."
+          data-color="#3d7a5e">
+          <div class="cc-eyebrow">Operator · 16 facilities</div>
+          <h3 class="cc-name">STACK Infrastructure</h3>
+          <p class="cc-body">STACK Infrastructure operates 12 facilities, all in Virginia, all in Loudoun County. One of the more geographically concentrated operators in the dataset. Unlike the hyperscalers expanding nationally, STACK has made a single massive bet on Northern Virginia's power infrastructure and existing fiber density. 4 more are proposed in the same corridor.</p>
+          <div class="cc-stat-row">
+            <span class="cc-stat op">12 operating</span>
+            <span class="cc-stat pro">4 proposed</span>
+          </div>
+        </div>
+
+        <div class="company-chapter" data-company="Digital Realty" data-total="16" data-op="12" data-con="1" data-pro="3"
+          data-note="Digital Realty's 16 facilities span VA, GA, and CA. A colocation operator that pre-dates the AI boom and is now expanding into it."
+          data-color="#3d7a5e">
+          <div class="cc-eyebrow">Operator · 16 facilities</div>
+          <h3 class="cc-name">Digital Realty</h3>
+          <p class="cc-body">Digital Realty is one of the oldest colocation operators in the dataset. 12 of its 16 facilities are already operating. Unlike the hyperscalers building for their own workloads, Digital Realty leases space to tenants including cloud providers. It concentrates heavily in Virginia and Georgia, where it appears in some records as a tenant of its own facilities.</p>
+          <div class="cc-stat-row">
+            <span class="cc-stat op">12 operating</span>
+            <span class="cc-stat con">1 building</span>
+            <span class="cc-stat pro">3 proposed</span>
+          </div>
+        </div>
+
+      </div><!-- /company-cards-scroll -->
+    </div><!-- /company-scroll-wrap -->
+
+    <!-- Scale and opacity -->
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 5 — COUNTY HEAT MAP: DATA CENTERS vs INCOME
+     ============================================================ -->
+<section class="story-page" id="page-county">
+  <div class="page-inner">
+
+    <header class="page-header">
+      <span class="eyebrow">Explore the Data</span>
+      <h2 class="page-title">Data Center Density vs Median Income</h2>
+      <p class="page-intro">
+        But location is only part of the story. The next question is what kinds of communities these facilities are actually landing in. At the national level, counties with data centers tend to have higher incomes than the average. But zooming into individual states reveals a more specific pattern: facilities are not concentrated in the wealthiest counties. Instead, they cluster in more affordable counties within already wealthy regions, where infrastructure is available but land is cheaper.
+      </p>
+    </header>
+
+    <!-- STEP 1: SCATTER — national picture -->
+    <div class="divider"><span>The national picture</span></div>
+
+    <p class="page-intro" style="margin-bottom:24px">
+      Each dot below is a county with at least one data center, plotted by its median household income. The dashed line marks the US county median of $66,062. Most dots fall to the right of it. On its own, this suggests the industry tends to land in well-off places.
+    </p>
+
+    <div style="display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:start;margin-bottom:16px">
+      <div id="scatter-chart"
+        style="border:1px solid var(--border);border-radius:6px;
+               background:var(--card-bg);padding:16px 8px 8px"></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:18px">
+          <div style="font-family:'Bitter',serif;font-size:1.6rem;color:var(--text);line-height:1;margin-bottom:4px">$76,804</div>
+          <div style="font-size:0.75rem;color:var(--muted);font-style:italic;margin-bottom:6px">avg income in data center counties</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.5">vs $66,062 national average, a difference of $10,741</div>
+        </div>
+        <div class="card" style="padding:18px">
+          <div style="font-family:'Bitter',serif;font-size:1.6rem;color:var(--text);line-height:1;margin-bottom:4px">$178,707</div>
+          <div style="font-size:0.75rem;color:var(--muted);font-style:italic;margin-bottom:6px">Loudoun County, VA</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.5">Richest and most facility-dense county. 187 facilities.</div>
+        </div>
+        <div class="card" style="padding:18px">
+          <div style="font-family:'Bitter',serif;font-size:1.6rem;color:var(--text);line-height:1;margin-bottom:4px">$36,259</div>
+          <div style="font-size:0.75rem;color:var(--muted);font-style:italic;margin-bottom:6px">Coahoma County, MS</div>
+          <div style="font-size:0.82rem;color:var(--muted);line-height:1.5">The lowest-income county in the dataset with a data center. Median income nearly $30,000 below the US average.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TRANSITION: from scatter to heat map -->
+    <p style="font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:48px;margin-top:8px">
+      But the national view does not show the whole picture. Select a state below and compare the two maps side by side. The counties with the most data centers are almost never the highest-income counties in that state. The industry lands in wealthy regions, but it picks the cheaper ground within them.
+    </p>
+
+    <!-- STEP 2: HEAT MAP — within-state picture -->
+    <div class="divider"><span>The within-state picture</span></div>
+
+    <p class="page-intro" style="margin-bottom:24px">
+      Select a state and use the metric buttons to switch views. The left map shows data center density relative to that state. The right map shows median household income on a national scale. Hover any county to see figures for both maps at once.
+    </p>
+
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <label style="font-family:'Bitter',serif;font-size:0.88rem;color:var(--muted);font-style:italic">State:</label>
+        <select id="state-select" onchange="updateCountyMaps()"
+          style="font-family:'Bitter',serif;font-size:0.88rem;color:var(--text);
+                 background:var(--card-bg);border:1px solid var(--border);
+                 border-radius:3px;padding:6px 12px;cursor:pointer">
+          <option value="VA">Virginia</option>
+          <option value="GA">Georgia</option>
+          <option value="TX">Texas</option>
+          <option value="PA">Pennsylvania</option>
+          <option value="OH">Ohio</option>
+          <option value="IN">Indiana</option>
+          <option value="NY">New York</option>
+          <option value="IL">Illinois</option>
+          <option value="AZ">Arizona</option>
+          <option value="NC">North Carolina</option>
+          <option value="CA">California</option>
+          <option value="MI" selected>Michigan</option>
+          <option value="MO">Missouri</option>
+          <option value="WA">Washington</option>
+          <option value="NJ">New Jersey</option>
+          <option value="WI">Wisconsin</option>
+          <option value="MD">Maryland</option>
+          <option value="NV">Nevada</option>
+          <option value="OR">Oregon</option>
+          <option value="TN">Tennessee</option>
+          <option value="NE">Nebraska</option>
+          <option value="NM">New Mexico</option>
+          <option value="CO">Colorado</option>
+          <option value="MN">Minnesota</option>
+          <option value="IA">Iowa</option>
+          <option value="KY">Kentucky</option>
+          <option value="AL">Alabama</option>
+          <option value="WV">West Virginia</option>
+          <option value="SC">South Carolina</option>
+          <option value="OK">Oklahoma</option>
+          <option value="LA">Louisiana</option>
+          <option value="AR">Arkansas</option>
+          <option value="FL">Florida</option>
+          <option value="ID">Idaho</option>
+          <option value="MT">Montana</option>
+          <option value="ND">North Dakota</option>
+          <option value="WY">Wyoming</option>
+          <option value="KS">Kansas</option>
+          <option value="UT">Utah</option>
+          <option value="SD">South Dakota</option>
+          <option value="MS">Mississippi</option>
+          <option value="AK">Alaska</option>
+          <option value="HI">Hawaii</option>
+        </select>
+      </div>
+      <div class="tab-row" style="margin:0">
+        <button class="hm-btn tab-btn active" onclick="setDCMetric('total',this)">All</button>
+        <button class="hm-btn tab-btn" onclick="setDCMetric('op',this)">Operating</button>
+        <button class="hm-btn tab-btn" onclick="setDCMetric('pro',this)">Proposed</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px">
+      <div>
+        <div style="font-family:'Bitter',serif;font-size:0.85rem;color:var(--text);margin-bottom:8px;text-align:center;font-weight:600">Data Center Density</div>
+        <div id="map-dc" style="border:1px solid var(--border);border-radius:6px;background:var(--card-bg);overflow:hidden"></div>
+        <div id="legend-dc" style="margin-top:8px;text-align:center"></div>
+      </div>
+      <div>
+        <div style="font-family:'Bitter',serif;font-size:0.85rem;color:var(--text);margin-bottom:8px;text-align:center;font-weight:600">Median Household Income</div>
+        <div id="map-income" style="border:1px solid var(--border);border-radius:6px;background:var(--card-bg);overflow:hidden"></div>
+        <div id="legend-income" style="margin-top:8px;text-align:center"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: WHAT THE DATA TELLS US -->
+    <div class="divider" style="margin-top:48px"><span>What the data tells us</span></div>
+
+    <div style="margin-bottom:56px">
+      <p style="font-size:1rem;line-height:1.9;color:var(--muted)">
+        The scatter plot shows that data center counties tend to sit above the national income median of $66,062. But the pattern becomes clearer when comparing counties within individual states across both panels. The densest data center locations are not necessarily the richest counties. Instead, they tend to be places where infrastructure capacity, power access, and available land overlap within already economically strong regions.
+      </p>
+
+      <p style="font-size:1rem;line-height:1.9;color:var(--muted)">
+        Looking across states, a consistent pattern emerges: data centers are not concentrated in the wealthiest counties. Instead, they cluster in more affordable counties within high-income regions. The numbers reflect this shift. Counties where facilities already operate average $79,771 in median income, while counties with only proposed facilities average $76,341. That $3,430 gap widens further in the pipeline. In the 42 counties where proposed facilities outnumber operating ones by three to one, median income drops to $64,691, below the national average.
+      </p>
+    </div>
+
+    <!-- DATA SOURCES -->
+
+
+
+      </div>
+</section>
+<!-- ============================================================
+     PAGE 4 — COMMUNITY IMPACT
+     ============================================================ -->
+<section class="story-page" id="page-impact">
+  <div class="page-inner">
+
+    <header class="page-header">
+      <span class="eyebrow">The Human Cost</span>
+      <h2 class="page-title">Communities Fighting Back</h2>
+      <p class="page-intro">
+        171 facilities in the FracTracker database have some form of documented community opposition. 77 have active petitions filed against them and 78 have named advocacy groups on record. Those numbers are almost certainly undercounts.
+      </p>
+    </header>
+
+    <div class="divider"><span>Communities fighting back: 171 documented cases</span></div>
+
+    <div style="margin-bottom:40px">
+      <p style="font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:18px">
+        Looking across the cases in FracTracker, the sequence tends to follow a similar path. A community learns about a proposed facility through a news report or a planning board notice, often well after permits have been filed. Residents organize, start a petition, attend public meetings, and ask questions about water use and power capacity. In most documented cases, the project moves forward regardless. The 77 active petitions and 78 named advocacy groups in this dataset represent real, organized resistance. Most of it is happening without lawyers, without access to environmental assessments, and without awareness of what other communities went through in the same situation.
+      </p>
+      <p style="font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:18px">
+        What connects these cases is not which state they are in or which company is involved. It is the timing. By the time a community is organized enough to mount real opposition, the land has often already been rezoned, the power agreements signed, and the permitting process well underway. The public meeting comes last.
+      </p>
+      <p style="font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:4px">
+        The nine cases below are the most thoroughly documented in the FracTracker database. Each card tells what happened. Hover to read. Eight of them follow the same arc. ONE DOES NOT.
+      </p>
+    </div>
+
+    <p style="font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:40px">
+      One case in the grid below ended differently. In Adairsville, Georgia, a sustained
+      community campaign against Project Springbank ended with the developer pulling the
+      application entirely. No permit was issued. No facility was built. It is one of the
+      very few cases in the full FracTracker database where organized opposition led
+      directly to a project being stopped. It sits at the center of the grid below
+      not as an exception to dismiss, but as a proof of concept.
+    </p>
+
+    <div class="story-grid">
+
+      <div class="story-card">
+        <div class="story-location">Bessemer, AL</div>
+        <div class="story-project">Project Marvel · $14 billion </div>
+        <div class="story-body">
+          The mayor, city attorney, and other officials signed NDAs with the developer
+          before any public vote. The community group "Bessemer Data Center: We Say No!"
+          organized. In November 2025 the city council approved rezoning 700 acres anyway.
+          A second rezoning for 900 more acres followed in January 2026.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.datacenterdynamics.com/en/news/700-acre-data-center-in-bessemer-alabama-approved-despite-opposition/" target="_blank" rel="noopener">Data Center Dynamics</a>
+          <a href="https://www.al.com/news/2025/06/14-billion-proposed-data-center-near-birmingham-hits-another-hurdle.html" target="_blank" rel="noopener">AL.com</a>
+          <a href="https://www.wbrc.com/2025/11/19/bessemer-city-council-approves-149-billion-data-center-project-despite-transparency-concerns/" target="_blank" rel="noopener">WBRC News</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Santa Teresa, NM</div>
+        <div class="story-project">Project Jupiter · $165 billion · Oracle</div>
+        <div class="story-body">
+          One of the largest single data center investment announcements in recent years.
+          The project is reported to use 10 million gallons of water per year. Residents
+          raised transparency concerns at a September 2025 public meeting. The county
+          approved the project and construction is underway.
+        </div>
+        <div class="story-sources">
+          <a href="https://elpasomatters.org/2025/09/19/project-jupiter-data-center-santa-teresa-approved-dona-ana-commissioners/" target="_blank" rel="noopener">El Paso Matters</a>
+          <a href="https://www.bloomberg.com/news/articles/2025-09-19/ai-data-center-gets-approval-for-165-billion-phantom-debt-deal" target="_blank" rel="noopener">Bloomberg</a>
+          <a href="https://www.datacenterdynamics.com/en/news/groups-sue-to-stall-data-center-project-in-do%C3%B1a-ana-county-new-mexico/" target="_blank" rel="noopener">Lawsuit filed</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Memphis, TN</div>
+        <div class="story-project">xAI Colossus · xAI</div>
+        <div class="story-body">
+          Operating on unpermitted natural gas turbines in a majority-Black neighborhood
+          in South Memphis. A coalition of environmental justice and civil rights groups
+          has sustained organized opposition. The facility has been reported to be
+          expanding while permit questions remain unresolved.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.selc.org/news/xai-built-an-illegal-power-plant-to-power-its-data-center/" target="_blank" rel="noopener">Southern Env. Law Center</a>
+          <a href="https://www.datacenterdynamics.com/en/news/elon-musks-xai-buys-one-million-sq-ft-site-for-second-memphis-data-center/" target="_blank" rel="noopener">Data Center Dynamics</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Homer City, PA</div>
+        <div class="story-project">Homer City Energy Campus · $10 billion </div>
+        <div class="story-body">
+          Built on the site of a shuttered coal plant. In December 2025 the Sierra Club,
+          Clean Air Council, and PennFuture filed an appeal of the development permit with
+          the Pennsylvania Environmental Hearing Board. At 4,500 MW, this would be a
+          large-scale energy campus.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.datacenterdynamics.com/en/news/homer-city-and-kiewit-unveil-plans-for-45gw-natural-gas-powered-ai-data-center-in-pennsylvania/" target="_blank" rel="noopener">Data Center Dynamics</a>
+          <a href="https://www.indianagazette.com/news/environmental-advocates-pa-youths-appeal-permit-for-homer-city-energy-campus/article_7a34ee2f-e81a-41e0-9138-a25f5cbd9de4.html" target="_blank" rel="noopener">Indiana Gazette</a>
+        </div>
+      </div>
+
+      <div class="story-card won" style="border-top:4px solid var(--risk);background:rgba(160,61,47,0.06);border-color:rgba(160,61,47,0.35)">
+        <div class="story-location">Adairsville, GA</div>
+        <div class="story-project">Project Springbank</div>
+        <div class="story-body">
+          A community-led campaign in Adairsville raised sustained opposition to Project
+          Springbank. The developer subsequently withdrew the application. This is one of
+          the relatively few cases in the dataset where a project was withdrawn following
+          organized community opposition.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.ajc.com/news/business/45b-project-springbank-joins-metro-atlantas-data-center-pipeline/2ZNPEXHMIZBXNPKIPWHJZ4FLH4/" target="_blank" rel="noopener">Atlanta Journal-Constitution</a>
+          <a href="https://www.ajc.com/news/2025/06/as-data-centers-grow-larger-so-does-pushback-across-georgia/" target="_blank" rel="noopener">AJC</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Page, AZ</div>
+        <div class="story-project">Page Data Center · Huntley LLC</div>
+        <div class="story-body">
+          Plans to draw power from Glen Canyon Dam, a water-stressed reservoir already
+          under pressure. In October 2025 the city council voted 5 to 2 to approve
+          500 acres for sale and rezoning. In December 2026 citizens filed a referendum
+          to veto the council vote.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.datacenterdynamics.com/en/news/data-center-proposed-for-500-acre-site-in-page-arizona/" target="_blank" rel="noopener">Data Center Dynamics</a>
+          <a href="https://www.fox10phoenix.com/news/10b-data-center-plan-page-area-faces-pushback-from-residents" target="_blank" rel="noopener">FOX 10 Phoenix</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Davis, WV</div>
+        <div class="story-project">Ridgeline Power Station · Fundamental Data</div>
+        <div class="story-body">
+          A proposed data center paired with a new natural gas plant in Tucker County.
+          Residents rallied in sustained opposition, including a petition targeting a
+          West Virginia microgrid bill that would enable the project. Environmental
+          groups filed a challenge to the air quality permit.
+        </div>
+        <div class="story-sources">
+          <a href="https://wvmetronews.com/2025/07/01/tucker-county-residents-rise-up-to-oppose-data-center/" target="_blank" rel="noopener">WV Metro News</a>
+          <a href="https://westvirginiawatch.com/2025/05/28/it-will-destroy-this-place-tucker-county-residents-fight-for-future-against-proposed-data-center/" target="_blank" rel="noopener">WV Watch</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Imperial, CA</div>
+        <div class="story-project">Imperial Data Center · $10 billion · Google</div>
+        <div class="story-body">
+          The City of Imperial filed a lawsuit against the county permitting authority
+          after residents organized under "Not In My Back Yard Imperial." A community
+          protest was held in January 2026. The facility is Google-linked and includes
+          an 862 MWh battery energy storage system.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.datacenterdynamics.com/en/news/330mw-google-linked-data-center-proposed-in-southern-california/" target="_blank" rel="noopener">Data Center Dynamics</a>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-location">Edgecombe County, NC</div>
+        <div class="story-project">Kingsboro Data Center · $19 billion</div>
+        <div class="story-body">
+          A community meeting was held in November 2025 on the proposed 900 MW,
+          $19 billion Kingsboro AI data center. Concerns centered on environmental impact
+          and utility rate increases for a rural county with limited resources to absorb
+          a hyperscale campus.
+        </div>
+        <div class="story-sources">
+          <a href="https://www.wfae.org/energy-environment/2025-12-02/proposed-edgecombe-county-data-center-draws-criticism-during-county-meeting" target="_blank" rel="noopener">WFAE</a>
+          <a href="https://www.wunc.org/2025-11-25/opposition-mounts-to-proposed-large-data-center-in-edgecombe-county" target="_blank" rel="noopener">WUNC</a>
+          <a href="https://soundrivers.org/ai-data-center-community-meeting-kingsboro/" target="_blank" rel="noopener">Sound Rivers</a>
+        </div>
+      </div>
+
+    </div>
+
+
+
+  </div>
+</section>
+
+
+
+
+<!-- ============================================================
+     PAGE 6 — WHAT THE DATA SHOWS AND WHAT IS MISSING
+     ============================================================ -->
+<section class="story-page" id="page-gaps">
+  <div class="page-inner">
+
+    <header class="page-header">
+      <span class="eyebrow">The Limits of This Data</span>
+      <h2 class="page-title">What the Data Shows and What Is Missing</h2>
+      <p class="page-intro">
+        Every number in this project was calculated from publicly available records. The full picture is considerably larger, and most of it is not accessible to the public.
+      </p>
+    </header>
+
+    <div class="divider"><span>What the data shows and what is missing</span></div>
+
+    <div class="size-rows">
+      <div class="size-row">
+        <span class="size-label">Unknown size <span>(no data disclosed)</span></span>
+        <div class="size-track"><div class="size-fill" style="width:58.9%;background:rgba(144,152,160,0.35)"></div></div>
+        <span class="size-num" style="color:var(--muted)">848</span>
+      </div>
+      <div class="size-row">
+        <span class="size-label">Hyperscale <span>(100–999 MW)</span></span>
+        <div class="size-track"><div class="size-fill" style="width:19.7%;background:var(--proposed)"></div></div>
+        <span class="size-num">284</span>
+      </div>
+      <div class="size-row">
+        <span class="size-label">Mega campus <span>(&gt;1,000 MW)</span></span>
+        <div class="size-track"><div class="size-fill" style="width:5.8%;background:var(--operating)"></div></div>
+        <span class="size-num">83</span>
+      </div>
+      <div class="size-row">
+        <span class="size-label">Medium <span>(11–50 MW)</span></span>
+        <div class="size-track"><div class="size-fill" style="width:6.9%;background:var(--construction)"></div></div>
+        <span class="size-num">99</span>
+      </div>
+      <div class="size-row">
+        <span class="size-label">Small <span>(0–10 MW)</span></span>
+        <div class="size-track"><div class="size-fill" style="width:6.6%;background:rgba(144,152,160,0.5)"></div></div>
+        <span class="size-num">95</span>
+      </div>
+    </div>
+    <p class="size-note" style="margin-bottom:24px">848 of 1,440 facilities, or 59%, have no size data in the FracTracker database. Companies are not required to disclose this publicly.</p>
+
+    <div class="gap-grid">
+      <div>
+        <div class="gap-row"><span class="gap-label">Facility size unknown</span><div class="gap-right"><span>59%</span><div class="gap-bar"><div class="gap-fill" style="width:59%"></div></div></div></div>
+        <div class="gap-row"><span class="gap-label">Power source unknown</span><div class="gap-right"><span>95%</span><div class="gap-bar"><div class="gap-fill" style="width:95%"></div></div></div></div>
+        <div class="gap-row"><span class="gap-label">Cooling type unknown</span><div class="gap-right"><span>97%</span><div class="gap-bar"><div class="gap-fill" style="width:97%"></div></div></div></div>
+      </div>
+      <div>
+        <div class="gap-row"><span class="gap-label">Community pushback unknown</span><div class="gap-right"><span>87%</span><div class="gap-bar"><div class="gap-fill" style="width:87%"></div></div></div></div>
+        <div class="gap-row"><span class="gap-label">Project cost unknown</span><div class="gap-right"><span>85%</span><div class="gap-bar"><div class="gap-fill" style="width:85%"></div></div></div></div>
+        <div class="gap-row"><span class="gap-label">Water use unknown</span><div class="gap-right"><span>98%</span><div class="gap-bar"><div class="gap-fill" style="width:98%"></div></div></div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px">
+      <p style="font-size:1.05rem;line-height:1.9;color:var(--muted);margin-bottom:14px">
+        After working through these gaps, one thing became clear. More detailed versions of this information do exist in commercial datasets. Facility sizes, power consumption figures, water use agreements, and cooling system details are often recorded in full elsewhere, but they are not freely accessible. Instead, they sit behind commercial data platforms that require expensive licenses, sometimes costing thousands of dollars per year. These datasets are commonly used by investors and industry analysts, while regulators, journalists, and nearby communities often rely on incomplete public records.
+      </p>
+      <p style="font-size:1.05rem;line-height:1.9;color:var(--muted)">
+        The question the gaps raise is not complicated. If 98% of water use data and 95% of power source data are missing from the public record, and the detailed versions of that information are available behind commercial licenses, who exactly is this information
+        being withheld from? The industry knows. The data brokers know. The communities
+        most directly affected often do not.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     DATA SOURCES
+     ============================================================ -->
+<section class="story-page" id="page-sources" style="padding-bottom:80px">
+  <div class="page-inner">
+
+    <div class="divider"><span>Data sources</span></div>
+
+    <div class="appendix-note" style="margin-bottom:32px">
+      <p><strong>Facility data:</strong> FracTracker Alliance Data Centers Database (2026). 1,440 facilities with operator, status, location, cost, community pushback, and source URL fields. Available at fractracker.org/data/data-centers/</p>
+      <p><strong>Income data:</strong> Median household income by county, 2019–2023 ACS 5-year estimates via HDPulse (National Institute on Minority Health and Health Disparities, hdpulse.nimhd.nih.gov). </p>
+      <p><strong>County boundaries:</strong> US Census Bureau county shapefiles via us-atlas@3 (topojson/us-atlas on npm). FIPS codes used for income matching.</p>
+    </div>
+
+    <p style="font-size:0.95rem;line-height:1.8;color:var(--muted);font-style:italic">
+      This project is for informational purposes only and is intended to provide insight rather than make definitive claims. All figures are drawn directly from the sources listed above. Data reflects conditions as of early 2026. Interpretations are based on observed patterns in the data and should not be treated as conclusive findings.
+    </p>
+
+  </div>
+</section>
+
+<!--
+  Script load order:
+  1. D3 + TopoJSON
+  2. data.js
+  3. map.js
+  4. state_facilities.js
+  5. pages.js
+  6. county_map.js
+-->
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/map.js"></script>
+<script src="js/state_facilities.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/county_map.js"></script>
+
+</body>
+</html>
