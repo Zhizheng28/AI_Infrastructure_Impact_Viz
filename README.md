@@ -1,8 +1,9 @@
 # America's Data Center Explosion
-**Zhizheng Wang & Sijia Ren**  
----
+***Zhizheng Wang & Sijia Ren***  
+
 ## Live Site: **https://zhizheng28.github.io/AI_Infrastructure_Impact_Viz/**
 
+---
 ## Project Description
 
 This is an interactive data journalism project that maps 1,440 data center facilities across the United States and investigates three questions: where are they being built, who is building them, and what happens to the communities that end up hosting them.
