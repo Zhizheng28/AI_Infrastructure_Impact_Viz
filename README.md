@@ -1,15 +1,14 @@
 # America's Data Center Explosion
-**Zhizheng Wang · Sijia Ren**  
+**Zhizheng Wang & Sijia Ren**  
 ---
+## Live Site: 
+**https://zhizheng28.github.io/AI_Infrastructure_Impact_Viz/**
 
 ## Project Description
 
 This is an interactive data journalism project that maps 1,440 data center facilities across the United States and investigates three questions: where are they being built, who is building them, and what happens to the communities that end up hosting them.
 
 The project sits between author-driven and reader-driven storytelling. The scrollytelling structure guides readers through a narrative arc, but at every stage the reader can explore the data themselves by hovering over facilities, zooming into the scatter plot, switching states on the heat map, and reading the source links on each story card. The goal is not to tell readers what to think, but to give them the tools to see what the data actually shows and form their own judgment.
-
-The full implementation is in `index.html`.  
-Live site: **https://zhizheng28.github.io/AI_Infrastructure_Impact_Viz/**
 
 ---
 
@@ -23,7 +22,7 @@ The project follows a deliberate narrative sequence:
 
 **Who is building them.** This is not a distributed industry. Amazon, Microsoft, and Google together account for the majority of named-operator facilities. All three have proposed pipelines significantly larger than their current operating footprints. Amazon has nearly twice as much planned capacity as it currently operates. Meta has 8 facilities simultaneously under construction, more than any other company in the dataset. The build-out is being driven by a small number of large technology companies racing to secure infrastructure ahead of AI demand.
 
-**What kinds of communities are being chosen.** At the national level, counties with data centers average $76,804 in median household income, which is $10,741 above the US county median. That suggests the industry favors prosperous places. But select any state on the heat map and compare the density panel to the income panel side by side. The counties with the most data centers are almost never the highest-income counties in that state. Within wealthy regions, facilities land in the more affordable counties, not the richest ones. Counties where only proposed facilities exist average $76,341 in median income, compared to $79,771 for operating-dominant counties. That $3,430 gap widens as the pipeline extends further.
+**What kinds of communities are being chosen?** At the national level, counties with data centers average $76,804 in median household income, which is $10,741 above the US county median. That suggests the industry favors prosperous places. But select any state on the heat map and compare the density panel to the income panel side by side. The counties with the most data centers are almost never the highest-income counties in that state. Within wealthy regions, facilities land in the more affordable counties, not the richest ones. Counties where only proposed facilities exist average $76,341 in median income, compared to $79,771 for operating-dominant counties. That $3,430 gap widens as the pipeline extends further.
 
 **How communities are responding.** 171 facilities have documented community opposition. In most cases, the project moves forward regardless. Eight of the nine story cards follow the same arc. One, Adairsville, Georgia, ended differently: sustained opposition led the developer to withdraw the application entirely.
 
@@ -60,14 +59,6 @@ The project follows a deliberate narrative sequence:
 
 ---
 
-## Tools Used
-
-- **Frontend:** HTML, CSS, JavaScript, D3.js v7, TopoJSON
-- **Data processing:** Python, pandas, matplotlib, numpy
-- All interactive charts are built directly in D3 with no wrapper libraries.
-
----
-
 ## Exploratory Data Analysis
 
 All exploratory work is in `data_centers_eda.ipynb`. The notebook covers column audits, status distributions, state and county concentration, operator analysis, capacity distribution, community opposition rates, income quartile analysis, and data gap documentation. The EDA determined which findings were strong enough to present in the final piece and which needed caveats.
@@ -76,7 +67,7 @@ All exploratory work is in `data_centers_eda.ipynb`. The notebook covers column 
 
 ## Environmental Impact — Future Work
 
-Water stress and drought data were collected and processed but not included in the final implementation. The problem is that arid western states such as Arizona, Nevada, and Texas score high on water stress by default simply because they are desert. This makes it impossible to isolate the marginal impact of data centers from baseline aridity at the state level. The processed files (`water_stress.json`, `drought.json`) and scripts (`process_aqueduct.py`, `process_drought.py`) remain in the repo for future work. Facility-specific water use data from EPA eGRID or EIA Form 861 would be needed to do this analysis properly.
+Water stress and drought data were collected and processed, but not included in the final implementation. The problem is that arid western states such as Arizona, Nevada, and Texas score high on water stress by default simply because they are desert. This makes it impossible to isolate the marginal impact of data centers from baseline aridity at the state level. The processed files (`water_stress.json`, `drought.json`) and scripts (`process_aqueduct.py`, `process_drought.py`) remain in the repo for future work. 
 
 ---
 
@@ -100,5 +91,3 @@ Open `http://localhost:8000`. No build step or dependencies required.
 | Water stress | WRI Aqueduct 4.0 — wri.org/data/aqueduct-water-risk-atlas |
 | Drought | US Drought Monitor — droughtmonitor.unl.edu |
 | County boundaries | US Census Bureau via us-atlas@3 |
-
-*Data reflects conditions as of early 2026. All figures are drawn from the sources listed above.*
