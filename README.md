@@ -1,8 +1,7 @@
 # America's Data Center Explosion
 **Zhizheng Wang & Sijia Ren**  
 ---
-## Live Site: 
-**https://zhizheng28.github.io/AI_Infrastructure_Impact_Viz/**
+## Live Site: **https://zhizheng28.github.io/AI_Infrastructure_Impact_Viz/**
 
 ## Project Description
 
